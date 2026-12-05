@@ -17,5 +17,6 @@ Tagit on tehty käsin (Claude, tarkistettavissa). Korjaukset tehdään suoraan C
 ## Huomioita
 
 - Nimellä voi olla useita tyylejä, esim. Aurora (luonto, säätyläinen, kansainvälinen) ja Lempi (kansallisromanttinen, hyve).
-- Ennen 1880-lukua syntyneillä ei ole luonto-, hyve- eikä kansallisromanttisia nimiä. Tämä on historiallisesti oikein, koska nimet tulivat käyttöön vasta kansallisen heräämisen aikaan. Sivu kertoo tyhjästä tuloksesta.
+- Historiallisissa nimissä ennen 1880-lukua syntyneillä ei ole luonto-, hyve- eikä kansallisromanttisia nimiä. Tämä on historiallisesti oikein, koska suomenkieliset nimet tulivat käyttöön vasta kansallisen heräämisen aikaan. Sivu kertoo tyhjästä tuloksesta.
+- Nimiperinteissä tällaisia nimiä on jo aiemmin: suomenruotsalaisessa perinteessä 1800-luvulla elvytetyt muinaispohjoismaiset nimet (Ragnar, Sigurd, Svea) ja Linnea, ortodoksisessa Nadežda.
 - Miesten luontonimiä on top 100 -listoilla vähän (Otso, Ahti, Tapio, Vesa). Harvinaisempia nimiä voidaan myöhemmin lisätä top 100 -listojen ulkopuolelta.
