@@ -13,7 +13,7 @@ Nimikirja on nimigeneraattori luoviin projekteihin, kuten kirjojen ja pelien hah
 - **Sukunimet** alueen ja aikakauden mukaan. Ennen 1880-lukua länsisuomalainen hahmo saa isännimen ja talonnimen, ja suluissa näkyy kirkonkirjoihin kirjattu ruotsalainen muoto.
 - **Suodattimet:** tyyli (luonto, raamatullinen, kansallisromanttinen, hyve- ja tunne, perinteinen, säätyläinen, kansainvälinen) ja alkukirjain.
 - **Nimikortit:** etunimen alkuperä, tyylit ja suosiokäyrä 1900–2026; sukunimen tyyppi, tausta ja tyypillinen alue.
-- **Jaettava linkki:** hakuasetukset tallentuvat osoitteeseen.
+- **Jaettava linkki:** hakuasetukset tallentuvat osoitteeseen. Linkki avaa samat asetukset, ja nimet arvotaan uudelleen.
 - **[Menetelmät ja lähteet](https://lylled.github.io/nimikirja/#menetelmat)** -sivu kertoo, mistä nimet tulevat ja mihin tuloksiin voi luottaa.
 
 ![Historialliset nimet: länsisuomalaiset miehet 1820 isännimineen ja talonnimineen](docs/kuvat/historia.png)
@@ -52,6 +52,7 @@ GitHub Actions → GitHub Pages
 - **Suorituskyky:** nimikortit, sukunimet ja metodologiasivu ladataan vasta tarvittaessa. Lighthouse: suorituskyky 99, saavutettavuus, parhaat käytännöt ja SEO 100.
 - **Toistettavuus:** arvonta käyttää siemenlukua, joten testit ovat deterministisiä.
 - **Testit:** kirjaston funktiot, hookit, komponentit ja koko sovellus (Vitest ja Testing Library jsdomissa) sekä datan rakennusskriptit (unittest). CI ajaa ne ennen julkaisua.
+- **Koodin kieli:** TypeScript-koodin tunnisteet ovat suomeksi, koska aihealue on suomalainen nimistö (esim. `isannimi`, `talonnimi`, `nimiperinne`), eikä termeille ole vakiintuneita englanninkielisiä vastineita. Python-skriptit ovat englanniksi.
 
 ## Kehitys
 
@@ -63,7 +64,10 @@ npm run dev          # kehityspalvelin
 npm run build        # tuotantoversio hakemistoon dist/
 npm test             # Vitest
 npm run lint         # oxlint
-npm run format       # Prettier
+npm run format       # Prettier (CI tarkistaa: npm run format:check)
+
+python3 -m pip install -r requirements.txt     # openpyxl skripteille ja testeille
+python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 
 `main`-haaraan pushattu koodi julkaistaan automaattisesti GitHub Pagesiin (`.github/workflows/deploy.yml`).
@@ -81,8 +85,9 @@ python3 scripts/build_historical_json.py  # arviot → src/data/historical.json,
 python3 scripts/build_styles_json.py   # nimityylit → src/data/styles.json
 python3 scripts/build_info_json.py     # nimien kuvaukset → src/data/info.json
 python3 scripts/build_surnames_json.py # sukunimet → src/data/surnames.json
-python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
+
+Skriptit ajetaan tässä järjestyksessä: `build_styles_json.py` ja `build_info_json.py` tarkistavat, että jokaisella nimiaineistojen nimellä on tyyli ja kuvaus.
 
 | Aineisto | Lähdetiedosto |
 |---|---|
@@ -97,3 +102,5 @@ Datalähteet, niiden rajoitteet ja korjaukset on kuvattu tiedostossa [`docs/data
 ## Lähteet
 
 Lähde: Digi- ja väestötietovirasto, Nimipalvelu ja Väestötietojärjestelmän suomalaisten nimiaineistot (CC BY 4.0).
+
+Historiallisten arvioiden, nimiperinteiden ja sukunimien tyyppien lähteet on lueteltu tiedostossa [`docs/data-sources.md`](docs/data-sources.md) ja nimiperinteiden tiedostojen alussa.
