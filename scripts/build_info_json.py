@@ -13,15 +13,10 @@ Käyttö:
     python3 scripts/build_info_json.py
 """
 
-import csv
-import json
-from pathlib import Path
+from common import ROOT, SRC_DATA, match_names, read_csv, read_data_names, write_json
 
-from build_styles_json import DATA_FILES, data_names
-
-ROOT = Path(__file__).resolve().parent.parent
 IN_FILE = ROOT / "data" / "info" / "kuvaukset.tsv"
-OUT_FILE = ROOT / "src" / "data" / "info.json"
+OUT_FILE = SRC_DATA / "info.json"
 
 ORIGINS = (
     "heprea",
@@ -58,24 +53,13 @@ def read_info(rows):
 
 
 def build(info, names):
-    missing = sorted(names - info.keys())
-    if missing:
-        raise ValueError(f"kuvaamattomat nimet: {', '.join(missing)}")
-    extra = sorted(info.keys() - names)
-    if extra:
-        raise ValueError(f"nimet puuttuvat datasta: {', '.join(extra)}")
-    return {name: info[name] for name in sorted(info)}
+    return match_names(info, names, "kuvaamattomat nimet")
 
 
 def main():
-    with IN_FILE.open(encoding="utf-8", newline="") as f:
-        info = read_info(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
-    datasets = [json.loads(p.read_text(encoding="utf-8")) for p in DATA_FILES]
-    data = build(info, data_names(datasets))
-    with OUT_FILE.open("w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-        f.write("\n")
-    print(f"{len(data)} nimeä → {OUT_FILE.relative_to(ROOT)}")
+    info = read_info(read_csv(IN_FILE, delimiter="\t"))
+    data = build(info, read_data_names())
+    write_json(OUT_FILE, data, f"{len(data)} nimeä")
 
 
 if __name__ == "__main__":

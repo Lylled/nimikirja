@@ -1,3 +1,6 @@
+/** Uusi satunnainen 32-bittinen siemenluku. */
+export const uusiSiemen = () => Math.floor(Math.random() * 2 ** 32)
+
 /** Siemenluvulla toimiva satunnaislukugeneraattori (mulberry32). */
 export function luoSatunnainen(siemen: number): () => number {
   let tila = siemen >>> 0

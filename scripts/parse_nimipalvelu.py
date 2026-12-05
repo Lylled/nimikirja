@@ -13,9 +13,9 @@ Käyttö:
 import csv
 import re
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from common import ROOT
+
 RAW_DIR = ROOT / "data" / "raw" / "nimipalvelu"
 OUT_FILE = ROOT / "data" / "processed" / "nimipalvelu_top100.csv"
 

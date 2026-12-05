@@ -10,13 +10,10 @@ Käyttö:
     python3 scripts/build_names_json.py
 """
 
-import csv
-import json
-from pathlib import Path
+from common import ROOT, SRC_DATA, count_names, read_csv, write_json
 
-ROOT = Path(__file__).resolve().parent.parent
 IN_FILE = ROOT / "data" / "processed" / "decades.csv"
-OUT_FILE = ROOT / "src" / "data" / "names.json"
+OUT_FILE = SRC_DATA / "names.json"
 
 LAST_YEAR = 2026
 SOURCE = (
@@ -48,14 +45,8 @@ def build(rows):
 
 
 def main():
-    with IN_FILE.open(encoding="utf-8") as f:
-        data = build(list(csv.DictReader(f)))
-    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with OUT_FILE.open("w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-        f.write("\n")
-    count = sum(len(e) for g in data["nimet"].values() for e in g.values())
-    print(f"{count} nimeä → {OUT_FILE.relative_to(ROOT)}")
+    data = build(read_csv(IN_FILE))
+    write_json(OUT_FILE, data, f"{count_names(data)} nimeä")
 
 
 if __name__ == "__main__":

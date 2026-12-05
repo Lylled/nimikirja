@@ -1,9 +1,7 @@
 import sukunimidata from '../data/surnames.json'
 import type { Sukupuoli } from './generator'
-import type { Alue } from './alueet'
+import { SIIRTYMA, type Alue } from './alueet'
 import { painotettuOtos } from './random'
-
-export { ALUEET, type Alue } from './alueet'
 
 /**
  * Miten hahmo nimetään: aikakauden mukaan, pelkällä isännimellä,
@@ -51,6 +49,12 @@ export const SUKUNIMET: SukunimiTieto[] = (
 
 export const SUKUNIMI = new Map(SUKUNIMET.map((s) => [s.nimi, s]))
 
+/** Talonnimet ovat vanhoja, joten niitä ei rajata vuoden mukaan. */
+const TALONNIMET = SUKUNIMET.filter((s) => s.tyyppi === 'talonnimi')
+
+const alueelle = (s: SukunimiTieto, alue: Alue) =>
+  alue === 'kaikki' || s.alueet.includes(alue)
+
 export const TYYPIT: Record<Sukunimityyppi, string> = {
   ita_nen: 'Vanha itäsuomalainen -nen-nimi',
   lansi_vanha: 'Vanha länsisuomalainen sukunimi',
@@ -66,9 +70,6 @@ export const TYYPIT: Record<Sukunimityyppi, string> = {
 
 /** Alueet, joilla isännimet olivat käytössä ennen sukunimiä. */
 const ISANNIMIALUEET: Alue[] = ['lansi', 'pohjanmaa', 'lappi', 'rannikko']
-
-/** Siirtymä isännimistä sukunimiin (1880–1919) ja sukunimilaki 1920. */
-export const SIIRTYMA = { alku: 1880, loppu: 1920 }
 
 /**
  * Sukunimi on uskottava, jos se oli käytössä viimeistään hahmon
@@ -177,16 +178,9 @@ export interface SukunimiAsetukset {
 }
 
 /** Sukunimet, jotka sopivat alueelle ja olivat käytössä viimeistään vuonna. */
-export function sukunimiehdokkaat(
-  vuosi: number,
-  alue: Alue,
-  tyypit?: readonly Sukunimityyppi[],
-): SukunimiTieto[] {
+export function sukunimiehdokkaat(vuosi: number, alue: Alue): SukunimiTieto[] {
   return SUKUNIMET.filter(
-    (s) =>
-      s.alkaen <= vuosi + AIKUISTUMINEN &&
-      (alue === 'kaikki' || s.alueet.includes(alue)) &&
-      (!tyypit || tyypit.includes(s.tyyppi)),
+    (s) => s.alkaen <= vuosi + AIKUISTUMINEN && alueelle(s, alue),
   )
 }
 
@@ -248,14 +242,10 @@ export function generoiSukunimi(
   }
 
   if (valittu === 'isatalo') {
-    // Talonnimet ovat vanhoja, joten niitä ei rajata vuoden mukaan. Jos
-    // alueelta ei ole talonnimiä (esim. idästä), käytetään koko maan nimiä.
-    const talot = SUKUNIMET.filter((s) => s.tyyppi === 'talonnimi')
-    const alueelta = talot.filter(
-      (s) => alue === 'kaikki' || s.alueet.includes(alue),
-    )
+    // Jos alueelta ei ole talonnimiä (esim. idästä), käytetään koko maan nimiä.
+    const alueelta = TALONNIMET.filter((s) => alueelle(s, alue))
     tulos.sukunimi = arvo(
-      alueelta.length > 0 ? alueelta : talot,
+      alueelta.length > 0 ? alueelta : TALONNIMET,
       (s) => s.kantajia,
       satunnainen,
     )?.nimi

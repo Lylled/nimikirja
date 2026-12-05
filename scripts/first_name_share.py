@@ -21,7 +21,8 @@ from pathlib import Path
 
 import openpyxl
 
-ROOT = Path(__file__).resolve().parent.parent
+from common import ROOT
+
 RAW_DIR = ROOT / "data" / "raw"
 OUT_FILE = ROOT / "data" / "processed" / "first_name_share.csv"
 

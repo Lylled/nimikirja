@@ -1,12 +1,15 @@
-import type { Sukupuoli } from './generator'
-import type { Alue } from './alueet'
+import { ALUEET, type Alue } from './alueet'
+import {
+  OSIOJARJESTYS,
+  PERINNEJARJESTYS,
+  SUKUPUOLET,
+  vuosiValilla,
+  type Osio,
+  type OsionRajat,
+  type Perinne,
+  type Sukupuoli,
+} from './asetukset'
 import type { Tyyli } from './tyylit'
-
-/** Tilastot perustuvat DVV:n dataan, historia käsin koottuihin arvioihin. */
-export type Osio = 'tilastot' | 'historia'
-
-/** Koko Suomi käyttää osion omaa dataa, muut perinteet omia arvioitaan. */
-export type Perinne = 'kaikki' | 'suomenruotsalainen' | 'ortodoksinen'
 
 export interface HakuAsetukset {
   osio: Osio
@@ -20,27 +23,11 @@ export interface HakuAsetukset {
   alue: Alue
 }
 
-/** Osion sallitut arvot ja oletusvuosi. */
-export interface OsionRajat {
-  oletusvuosi: number
-  min: number
-  max: number
-  kirjaimet: readonly string[]
-  tyylit: readonly Tyyli[]
-}
-
-const OSIOT = ['tilastot', 'historia'] as const
-const PERINTEET = ['kaikki', 'suomenruotsalainen', 'ortodoksinen'] as const
-const SUKUPUOLET = ['nainen', 'mies'] as const
-const ALUEET = [
-  'kaikki',
-  'lansi',
-  'ita',
-  'pohjanmaa',
-  'karjala',
-  'lappi',
-  'rannikko',
-] as const
+/** Palauttaa arvon, jos se on sallittujen joukossa. */
+const sallittu = <T extends string>(
+  sallitut: readonly T[],
+  arvo: string | null,
+): T | undefined => sallitut.find((s) => s === arvo)
 
 /**
  * Lukee hakuasetukset osoitteen kyselyosasta, esim.
@@ -55,10 +42,9 @@ export function lueAsetukset(
 ): HakuAsetukset {
   const p = new URLSearchParams(haku)
 
-  const osio = OSIOT.find((o) => o === p.get('osio')) ?? oletus.osio
+  const osio = sallittu(OSIOJARJESTYS, p.get('osio')) ?? oletus.osio
   const rajat = osiot[osio]
   const vuosi = Number(p.get('vuosi'))
-  const sukupuoli = p.get('sukupuoli')
   const kirjaimet = (p.get('kirjaimet') ?? '')
     .split(',')
     .map((k) => k.trim().toLocaleUpperCase('fi'))
@@ -69,19 +55,18 @@ export function lueAsetukset(
 
   return {
     osio,
-    perinne: PERINTEET.find((pr) => pr === p.get('perinne')) ?? 'kaikki',
+    perinne: sallittu(PERINNEJARJESTYS, p.get('perinne')) ?? 'kaikki',
     vuosi:
-      p.has('vuosi') &&
-      Number.isInteger(vuosi) &&
-      vuosi >= rajat.min &&
-      vuosi <= rajat.max
-        ? vuosi
-        : rajat.oletusvuosi,
-    sukupuoli: SUKUPUOLET.find((s) => s === sukupuoli) ?? oletus.sukupuoli,
+      p.has('vuosi') && vuosiValilla(vuosi, rajat) ? vuosi : rajat.oletusvuosi,
+    sukupuoli: sallittu(SUKUPUOLET, p.get('sukupuoli')) ?? oletus.sukupuoli,
     alkukirjaimet: [...new Set(kirjaimet)],
     tyylit: [...new Set(tyylit)],
     sukunimi: p.get('sukunimi') === '1',
-    alue: ALUEET.find((a) => a === p.get('alue')) ?? 'kaikki',
+    alue:
+      sallittu(
+        ALUEET.map((a) => a.arvo),
+        p.get('alue'),
+      ) ?? 'kaikki',
   }
 }
 

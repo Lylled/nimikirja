@@ -1,7 +1,8 @@
-const REPO = 'https://github.com/Lylled/nimikirja'
+import { HISTORIARAJAT, OLETUSRAJAT } from '../lib/generator'
+import { REPO, repoTiedosto } from '../lib/repo'
 
 const tiedosto = (polku: string) => (
-  <a href={`${REPO}/blob/main/${polku}`}>
+  <a href={repoTiedosto(polku)}>
     <code>{polku}</code>
   </a>
 )
@@ -99,11 +100,13 @@ export default function Menetelmat() {
             1910-lukua ja loput 1920-lukua. Raja ei siis ole jyrkkä.
           </li>
           <li>
-            <strong>Tilastoissa</strong> 20 yleisintä nimeä ovat{' '}
-            <em>hyvin yleisiä</em>, sijat 21–60 <em>yleisiä</em> ja loput{' '}
-            <em>hieman harvinaisempia</em>. Arvioiduissa listoissa rajat ovat 12
-            ja 30, koska listat ovat lyhyempiä ja nimistö keskittyi harvoihin
-            nimiin.
+            <strong>Tilastoissa</strong> {OLETUSRAJAT.hyvinYleinen} yleisintä
+            nimeä ovat <em>hyvin yleisiä</em>, sijat{' '}
+            {OLETUSRAJAT.hyvinYleinen + 1}–{OLETUSRAJAT.yleinen}{' '}
+            <em>yleisiä</em> ja loput <em>hieman harvinaisempia</em>.
+            Arvioiduissa listoissa rajat ovat {HISTORIARAJAT.hyvinYleinen} ja{' '}
+            {HISTORIARAJAT.yleinen}, koska listat ovat lyhyempiä ja nimistö
+            keskittyi harvoihin nimiin.
           </li>
           <li>
             <strong>Harvinaisempiin</strong> lisätään viereisten jaksojen nimiä,
