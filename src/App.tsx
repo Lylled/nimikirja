@@ -13,16 +13,14 @@ import { Radiovalinta } from './components/Radiovalinta'
 import { SukunimiInfo } from './components/SukunimiInfo'
 import { Tulokset, type NimenOsa } from './components/Tulokset'
 import { VuosiKentta } from './components/VuosiKentta'
+import { OSIOT, PERINTEET, valitseAineisto } from './lib/aineistot'
+import { ALUEET, type Alue } from './lib/alueet'
 import {
   OSIOJARJESTYS,
-  OSIOT,
   PERINNEJARJESTYS,
-  PERINTEET,
-  valitseAineisto,
   type Osio,
   type Perinne,
-} from './lib/aineistot'
-import { ALUEET, type Alue } from './lib/alueet'
+} from './lib/asetukset'
 import {
   generoi,
   kaytetytAlkukirjaimet,
@@ -33,6 +31,7 @@ import { uusiSiemen } from './lib/random'
 import { repoTiedosto } from './lib/repo'
 import { TYYLIT } from './lib/tyylit'
 import { kirjoitaAsetukset, lueAsetukset } from './lib/url'
+import { useJaettavaOsoite } from './useJaettavaOsoite'
 import { useSukunimet } from './useSukunimet'
 
 // Nimikortit, sukunimet ja menetelmäsivu tuovat mukanaan suurimmat
@@ -50,9 +49,6 @@ const Menetelmat = lazy(() => import('./components/Menetelmat'))
 /** Metodologiasivu avautuu osoitteesta #menetelmat. */
 const MENETELMAT = '#menetelmat'
 
-/** Osoitetta päivitetään vasta, kun asetukset ovat hetken paikallaan. */
-const OSOITTEEN_VIIVE = 200
-
 const SUKUPUOLET: { arvo: Sukupuoli; nimi: string }[] = [
   { arvo: 'nainen', nimi: 'Nainen' },
   { arvo: 'mies', nimi: 'Mies' },
@@ -63,28 +59,29 @@ const PERINNEVALINNAT = PERINNEJARJESTYS.map((arvo) => ({
   nimi: PERINTEET[arvo].nimi,
 }))
 
-const ALKUASETUKSET = lueAsetukset(
-  window.location.search,
-  { osio: 'tilastot', sukupuoli: 'nainen' },
-  OSIOT,
-)
+/** Asetukset sivun avanneesta osoitteesta. */
+const lueOsoitteesta = () =>
+  lueAsetukset(
+    window.location.search,
+    { osio: 'tilastot', sukupuoli: 'nainen' },
+    OSIOT,
+  )
 
 function App() {
-  const [osio, setOsio] = useState(ALKUASETUKSET.osio)
+  const [alku] = useState(lueOsoitteesta)
+  const [osio, setOsio] = useState(alku.osio)
   // Kummallakin osiolla on oma vuotensa, joka säilyy välilehteä vaihdettaessa.
   const [vuodetOsioittain, setVuodet] = useState<Record<Osio, number>>({
     tilastot: OSIOT.tilastot.oletusvuosi,
     historia: OSIOT.historia.oletusvuosi,
-    [ALKUASETUKSET.osio]: ALKUASETUKSET.vuosi,
+    [alku.osio]: alku.vuosi,
   })
-  const [perinne, setPerinne] = useState(ALKUASETUKSET.perinne)
-  const [sukupuoli, setSukupuoli] = useState(ALKUASETUKSET.sukupuoli)
-  const [alkukirjaimet, setAlkukirjaimet] = useState(
-    ALKUASETUKSET.alkukirjaimet,
-  )
-  const [tyylit, setTyylit] = useState(ALKUASETUKSET.tyylit)
-  const [sukunimi, setSukunimi] = useState(ALKUASETUKSET.sukunimi)
-  const [alue, setAlue] = useState(ALKUASETUKSET.alue)
+  const [perinne, setPerinne] = useState(alku.perinne)
+  const [sukupuoli, setSukupuoli] = useState(alku.sukupuoli)
+  const [alkukirjaimet, setAlkukirjaimet] = useState(alku.alkukirjaimet)
+  const [tyylit, setTyylit] = useState(alku.tyylit)
+  const [sukunimi, setSukunimi] = useState(alku.sukunimi)
+  const [alue, setAlue] = useState(alku.alue)
   const [siemen, setSiemen] = useState(uusiSiemen)
   const [valittu, setValittu] = useState<{
     nimi: GeneroituNimi
@@ -132,23 +129,18 @@ function App() {
     ruotsiksi: perinteenTiedot.ruotsiksi ?? false,
   })
 
-  // Asetukset näkyvät osoitteessa, jotta haun voi jakaa linkkinä.
-  useEffect(() => {
-    const ajastin = setTimeout(() => {
-      const haku = kirjoitaAsetukset({
-        osio,
-        perinne,
-        vuosi,
-        sukupuoli,
-        alkukirjaimet,
-        tyylit,
-        sukunimi,
-        alue,
-      })
-      window.history.replaceState(null, '', haku + window.location.hash)
-    }, OSOITTEEN_VIIVE)
-    return () => clearTimeout(ajastin)
-  }, [osio, perinne, vuosi, sukupuoli, alkukirjaimet, tyylit, sukunimi, alue])
+  useJaettavaOsoite(
+    kirjoitaAsetukset({
+      osio,
+      perinne,
+      vuosi,
+      sukupuoli,
+      alkukirjaimet,
+      tyylit,
+      sukunimi,
+      alue,
+    }),
+  )
 
   // Pidetään vain kirjaimet, joilla uudessa aineistossa on nimiä.
   const rajaaKirjaimet = (uusiOsio: Osio, uusiPerinne: Perinne) => {

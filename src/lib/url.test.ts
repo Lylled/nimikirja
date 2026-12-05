@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  kirjoitaAsetukset,
-  lueAsetukset,
-  type HakuAsetukset,
-  type Osio,
-  type OsionRajat,
-} from './url'
+import type { Osio, OsionRajat } from './asetukset'
+import { kirjoitaAsetukset, lueAsetukset, type HakuAsetukset } from './url'
 
 const OSIOT: Record<Osio, OsionRajat> = {
   tilastot: {

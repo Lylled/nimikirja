@@ -2,11 +2,11 @@ import historiadata from '../data/historical.json'
 import nimidata from '../data/names.json'
 import ortodoksinen from '../data/ortodoksinen.json'
 import suomenruotsalainen from '../data/suomenruotsalainen.json'
+import { SUKUPUOLET, type Sukupuoli } from './asetukset'
 import { luoSatunnainen, painotettuOtos, uusiSiemen } from './random'
 import { NIMITYYLIT, type Tyyli } from './tyylit'
 
-export const SUKUPUOLET = ['nainen', 'mies'] as const
-export type Sukupuoli = (typeof SUKUPUOLET)[number]
+export { SUKUPUOLET, type Sukupuoli }
 
 /** Yleisyyskategoriat yleisimmästä harvinaisimpaan. */
 export const KATEGORIAT = [
@@ -242,10 +242,13 @@ export const alkukirjain = (nimi: string) => nimi[0].toLocaleUpperCase('fi')
  * Kirjaimet, joilla alkaa vähintään yksi aineistojen nimi,
  * aakkosjärjestyksessä.
  */
-export function kaytetytAlkukirjaimet(...aineistot: NimiData[]): string[] {
+export function kaytetytAlkukirjaimet(
+  data: NimiData = OLETUSDATA,
+  ...muut: NimiData[]
+): string[] {
   const kirjaimet = new Set<string>()
-  for (const data of aineistot.length > 0 ? aineistot : [OLETUSDATA]) {
-    for (const jaksot of Object.values(data.nimet)) {
+  for (const aineisto of [data, ...muut]) {
+    for (const jaksot of Object.values(aineisto.nimet)) {
       for (const rivit of Object.values(jaksot)) {
         for (const [nimi] of rivit) kirjaimet.add(alkukirjain(nimi))
       }
@@ -293,7 +296,9 @@ export function generoi(
       ...(kirjattu && { kirjattu }),
     }))
 
-  return Object.fromEntries(
-    KATEGORIAT.map(({ avain }) => [avain, arvo(avain)]),
-  ) as Tulos
+  return {
+    hyvinYleinen: arvo('hyvinYleinen'),
+    yleinen: arvo('yleinen'),
+    harvinaisempi: arvo('harvinaisempi'),
+  }
 }

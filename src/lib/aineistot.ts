@@ -1,5 +1,11 @@
 import type { Alue } from './alueet'
 import {
+  PERINNEJARJESTYS,
+  type Osio,
+  type OsionRajat,
+  type Perinne,
+} from './asetukset'
+import {
   HISTORIADATA,
   HISTORIARAJAT,
   OLETUSDATA,
@@ -14,19 +20,6 @@ import {
 } from './generator'
 import type { Nimimuoto } from './sukunimet'
 import { TYYLIT } from './tyylit'
-import type { OsionRajat } from './url'
-
-/** Tilastot perustuvat DVV:n dataan, historia käsin koottuihin arvioihin. */
-export const OSIOJARJESTYS = ['tilastot', 'historia'] as const
-export type Osio = (typeof OSIOJARJESTYS)[number]
-
-/** Koko Suomi käyttää osion omaa dataa, muut perinteet omia arvioitaan. */
-export const PERINNEJARJESTYS = [
-  'kaikki',
-  'suomenruotsalainen',
-  'ortodoksinen',
-] as const
-export type Perinne = (typeof PERINNEJARJESTYS)[number]
 
 export interface Huomio {
   otsikko: string

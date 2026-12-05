@@ -1,7 +1,6 @@
 import { useState, type KeyboardEvent } from 'react'
 import { KorttiDialogi } from './KorttiDialogi'
 import {
-  KATEGORIAT,
   OLETUSDATA,
   vuosivali,
   type Kategoria,
@@ -17,12 +16,12 @@ import {
 } from '../lib/nimitiedot'
 import { NIMITYYLIT, TYYLIT } from '../lib/tyylit'
 
-const TASOT = Object.fromEntries(
-  KATEGORIAT.map(({ avain, otsikko }) => [
-    avain,
-    otsikko.toLocaleLowerCase('fi'),
-  ]),
-) as Record<Kategoria, string>
+/** Lyhyet nimet kapeaan taulukkoon; otsikot ovat KATEGORIAT-listassa. */
+const TASOT: Record<Kategoria, string> = {
+  hyvinYleinen: 'hyvin yleinen',
+  yleinen: 'yleinen',
+  harvinaisempi: 'harvinaisempi',
+}
 
 const SUOSIOVUODET = vuosivali(OLETUSDATA)
 

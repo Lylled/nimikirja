@@ -1,14 +1,15 @@
+import { ALUEET, type Alue } from './alueet'
 import {
   OSIOJARJESTYS,
   PERINNEJARJESTYS,
+  SUKUPUOLET,
+  vuosiValilla,
   type Osio,
+  type OsionRajat,
   type Perinne,
-} from './aineistot'
-import { ALUEET, type Alue } from './alueet'
-import { SUKUPUOLET, type Sukupuoli } from './generator'
+  type Sukupuoli,
+} from './asetukset'
 import type { Tyyli } from './tyylit'
-
-export type { Osio, Perinne }
 
 export interface HakuAsetukset {
   osio: Osio
@@ -22,26 +23,11 @@ export interface HakuAsetukset {
   alue: Alue
 }
 
-/** Osion sallitut arvot ja oletusvuosi. */
-export interface OsionRajat {
-  oletusvuosi: number
-  min: number
-  max: number
-  kirjaimet: readonly string[]
-  tyylit: readonly Tyyli[]
-}
-
 /** Palauttaa arvon, jos se on sallittujen joukossa. */
 const sallittu = <T extends string>(
   sallitut: readonly T[],
   arvo: string | null,
 ): T | undefined => sallitut.find((s) => s === arvo)
-
-/** Onko arvo kokonaisluku väliltä min–max. */
-export const vuosiValilla = (
-  vuosi: number,
-  { min, max }: { min: number; max: number },
-) => Number.isInteger(vuosi) && vuosi >= min && vuosi <= max
 
 /**
  * Lukee hakuasetukset osoitteen kyselyosasta, esim.

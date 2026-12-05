@@ -27,6 +27,7 @@ Sivu on staattinen: kaikki data on valmiina selaimessa, eikä taustapalvelua tar
 ```
 data/        käsin kerätyt listat, arviot ja merkinnät (CSV, TSV, TXT)
    │  scripts/*.py: jäsennys, korjaukset ja tarkistukset (Python, unittest)
+   │                yhteiset apufunktiot: scripts/common.py
    ▼
 src/data/    selaimen aineisto (JSON)
    │
@@ -34,9 +35,14 @@ src/data/    selaimen aineisto (JSON)
 src/lib/     generointilogiikka puhtaina funktioina (TypeScript, Vitest)
    │           generator.ts   jaksojen painotus, luokittelu ja arvonta
    │           sukunimet.ts   isännimet, talonnimet ja sukunimet
-   │           tyylit.ts, nimitiedot.ts, url.ts
+   │           aineistot.ts   osioiden ja nimiperinteiden asetukset
+   │           asetukset.ts, url.ts   hakuasetukset ja jaettava osoite
+   │           tyylit.ts, nimitiedot.ts, alueet.ts
    ▼
-src/*.tsx    käyttöliittymä (React)
+src/         käyttöliittymä (React; Vitest ja Testing Library)
+   │           App.tsx        tila ja sivun rakenne
+   │           use*.ts        sukunimien arvonta ja osoitteen päivitys
+   │           components/    lomakekentät, tuloslista ja nimikortit
    │
    ▼
 GitHub Actions → GitHub Pages
@@ -45,6 +51,7 @@ GitHub Actions → GitHub Pages
 - **Tekoäly datan rakennusvaiheessa:** tyylimerkinnät, nimien kuvaukset ja historialliset arviot on tehty tekoälyn avustamana tekstitiedostoihin, joita voi korjata käsin. Sivun käytön aikana tekoälyä ei käytetä.
 - **Suorituskyky:** nimikortit, sukunimet ja metodologiasivu ladataan vasta tarvittaessa. Lighthouse: suorituskyky 99, saavutettavuus, parhaat käytännöt ja SEO 100.
 - **Toistettavuus:** arvonta käyttää siemenlukua, joten testit ovat deterministisiä.
+- **Testit:** kirjaston funktiot, hookit, komponentit ja koko sovellus (Vitest ja Testing Library jsdomissa) sekä datan rakennusskriptit (unittest). CI ajaa ne ennen julkaisua.
 
 ## Kehitys
 

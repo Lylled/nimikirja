@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { vuosiValilla } from '../lib/url'
+import { vuosiValilla } from '../lib/asetukset'
 
 /** Syntymävuoden valinta liukusäätimellä tai kirjoittamalla. */
 export function VuosiKentta({
