@@ -14,17 +14,10 @@ Käyttö:
     python3 scripts/build_styles_json.py
 """
 
-import csv
-import json
-from pathlib import Path
+from common import ROOT, SRC_DATA, match_names, read_csv, read_data_names, write_json
 
-ROOT = Path(__file__).resolve().parent.parent
 IN_FILE = ROOT / "data" / "styles" / "tyylit.csv"
-DATA_FILES = [
-    ROOT / "src" / "data" / f
-    for f in ("names.json", "historical.json", "suomenruotsalainen.json", "ortodoksinen.json")
-]
-OUT_FILE = ROOT / "src" / "data" / "styles.json"
+OUT_FILE = SRC_DATA / "styles.json"
 
 STYLES = (
     "luonto",
@@ -52,35 +45,13 @@ def read_tags(rows):
     return tags
 
 
-def data_names(datasets):
-    return {
-        row[0]
-        for data in datasets
-        for by_period in data["nimet"].values()
-        for rows in by_period.values()
-        for row in rows
-    }
-
-
 def build(tags, names):
-    missing = sorted(names - tags.keys())
-    if missing:
-        raise ValueError(f"tagaamattomat nimet: {', '.join(missing)}")
-    extra = sorted(tags.keys() - names)
-    if extra:
-        raise ValueError(f"nimet puuttuvat datasta: {', '.join(extra)}")
-    return {name: tags[name] for name in sorted(tags)}
+    return match_names(tags, names, "tagaamattomat nimet")
 
 
 def main():
-    with IN_FILE.open(encoding="utf-8") as f:
-        tags = read_tags(csv.DictReader(f))
-    datasets = [json.loads(p.read_text(encoding="utf-8")) for p in DATA_FILES]
-    data = build(tags, data_names(datasets))
-    with OUT_FILE.open("w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-        f.write("\n")
-    print(f"{len(data)} nimeä → {OUT_FILE.relative_to(ROOT)}")
+    data = build(read_tags(read_csv(IN_FILE)), read_data_names())
+    write_json(OUT_FILE, data, f"{len(data)} nimeä")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,7 @@
-import csv
-import json
 import unittest
 
 from build_info_json import IN_FILE, build, read_info
-from build_styles_json import DATA_FILES, data_names
+from common import read_csv, read_data_names
 
 
 def row(name, origin="heprea", text="Kuvaus."):
@@ -31,10 +29,8 @@ class BuildTest(unittest.TestCase):
             build({"Juho": ["heprea", "x"]}, set())
 
     def test_info_file_covers_the_data(self):
-        with IN_FILE.open(encoding="utf-8", newline="") as f:
-            info = read_info(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
-        datasets = [json.loads(p.read_text(encoding="utf-8")) for p in DATA_FILES]
-        self.assertTrue(build(info, data_names(datasets)))
+        info = read_info(read_csv(IN_FILE, delimiter="\t"))
+        self.assertTrue(build(info, read_data_names()))
 
 
 if __name__ == "__main__":

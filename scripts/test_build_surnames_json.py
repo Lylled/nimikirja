@@ -1,7 +1,7 @@
-import csv
 import unittest
 
 from build_surnames_json import IN_FILE, REGIONS, read_rows
+from common import read_csv
 
 
 def row(name="Korhonen", count="100", kind="ita_nen", regions="ita karjala", year="1600"):
@@ -32,8 +32,7 @@ class ReadRowsTest(unittest.TestCase):
             read_rows([row(), row()])
 
     def test_surname_file_is_valid_and_covers_every_region(self):
-        with IN_FILE.open(encoding="utf-8", newline="") as f:
-            names = read_rows(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
+        names = read_rows(read_csv(IN_FILE, delimiter="\t"))
         self.assertGreaterEqual(len(names), 500)
         for region in REGIONS:
             in_region = [n for n in names if region in n[3].split()]

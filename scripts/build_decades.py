@@ -30,9 +30,8 @@ Käyttö:
 
 import csv
 import statistics
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from common import ROOT, read_csv
 PROCESSED = ROOT / "data" / "processed"
 TOP100_FILE = PROCESSED / "nimipalvelu_top100.csv"
 SHARE_FILE = PROCESSED / "first_name_share.csv"
@@ -40,11 +39,6 @@ OUT_FILE = PROCESSED / "decades.csv"
 
 # Jakso, jonka luvut Nimipalvelu on lisännyt kaikkiin aiempiin jaksoihin.
 LATEST_PERIOD = 2020
-
-
-def read_csv(path):
-    with path.open(encoding="utf-8") as f:
-        return list(csv.DictReader(f))
 
 
 def build(top100, shares):

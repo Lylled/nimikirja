@@ -14,31 +14,29 @@ Käyttö:
     python3 scripts/build_historical_json.py
 """
 
-import json
 import re
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from common import ROOT, SRC_DATA, count_names, write_json
+
 IN_FILE = ROOT / "data" / "historical" / "arviot.txt"
-OUT_FILE = ROOT / "src" / "data" / "historical.json"
 
 # (lähde, tuloste, tekijänmerkintä)
 JOBS = [
     (
         IN_FILE,
-        OUT_FILE,
+        SRC_DATA / "historical.json",
         "Arvio, joka perustuu nimihistorian yleistietoon, HisKi-otokseen "
         "vuodelta 1890 ja julkaistuihin nimitutkimuksiin",
     ),
     (
         ROOT / "data" / "traditions" / "suomenruotsalainen.txt",
-        ROOT / "src" / "data" / "suomenruotsalainen.json",
+        SRC_DATA / "suomenruotsalainen.json",
         "Arvio, joka perustuu nimihistorian yleistietoon ja DVV:n "
         "tiedotteisiin ruotsinkielisille lapsille annetuista nimistä",
     ),
     (
         ROOT / "data" / "traditions" / "ortodoksinen.txt",
-        ROOT / "src" / "data" / "ortodoksinen.json",
+        SRC_DATA / "ortodoksinen.json",
         "Arvio, joka perustuu Outi Patronen (Virittäjä 2020) ja Denis "
         "Kuzminin tutkimuksiin karjalaisten ortodoksien nimistä",
     ),
@@ -97,12 +95,7 @@ def build(periods, source):
 def main():
     for in_file, out_file, source in JOBS:
         data = build(parse(in_file.read_text(encoding="utf-8")), source)
-        out_file.parent.mkdir(parents=True, exist_ok=True)
-        with out_file.open("w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-            f.write("\n")
-        count = sum(len(e) for g in data["nimet"].values() for e in g.values())
-        print(f"{count} nimeä → {out_file.relative_to(ROOT)}")
+        write_json(out_file, data, f"{count_names(data)} nimeä")
 
 
 if __name__ == "__main__":

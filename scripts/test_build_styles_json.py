@@ -1,8 +1,7 @@
-import csv
-import json
 import unittest
 
-from build_styles_json import DATA_FILES, IN_FILE, build, data_names, read_tags
+from build_styles_json import IN_FILE, build, read_tags
+from common import data_names, read_csv, read_data_names
 
 
 def rows(*pairs):
@@ -35,10 +34,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(data_names([data]), {"Aino", "Eino"})
 
     def test_tag_file_covers_the_data(self):
-        with IN_FILE.open(encoding="utf-8") as f:
-            tags = read_tags(csv.DictReader(f))
-        datasets = [json.loads(p.read_text(encoding="utf-8")) for p in DATA_FILES]
-        self.assertTrue(build(tags, data_names(datasets)))
+        self.assertTrue(build(read_tags(read_csv(IN_FILE)), read_data_names()))
 
 
 if __name__ == "__main__":

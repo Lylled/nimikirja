@@ -12,13 +12,10 @@ Käyttö:
     python3 scripts/build_surnames_json.py
 """
 
-import csv
-import json
-from pathlib import Path
+from common import ROOT, SRC_DATA, read_csv, write_json
 
-ROOT = Path(__file__).resolve().parent.parent
 IN_FILE = ROOT / "data" / "surnames" / "sukunimet.tsv"
-OUT_FILE = ROOT / "src" / "data" / "surnames.json"
+OUT_FILE = SRC_DATA / "surnames.json"
 
 SOURCE = (
     "Digi- ja väestötietovirasto, Väestötietojärjestelmän suomalaisten "
@@ -69,12 +66,8 @@ def read_rows(rows):
 
 
 def main():
-    with IN_FILE.open(encoding="utf-8", newline="") as f:
-        names = read_rows(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
-    with OUT_FILE.open("w", encoding="utf-8") as f:
-        json.dump({"lahde": SOURCE, "nimet": names}, f, ensure_ascii=False, separators=(",", ":"))
-        f.write("\n")
-    print(f"{len(names)} sukunimeä → {OUT_FILE.relative_to(ROOT)}")
+    names = read_rows(read_csv(IN_FILE, delimiter="\t"))
+    write_json(OUT_FILE, {"lahde": SOURCE, "nimet": names}, f"{len(names)} sukunimeä")
 
 
 if __name__ == "__main__":
