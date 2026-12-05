@@ -97,7 +97,7 @@ Skriptit ajetaan tässä järjestyksessä: `build_styles_json.py` ja `build_info
 | Etunimien kuvaukset | `data/info/kuvaukset.tsv` |
 | Sukunimet | `data/surnames/sukunimet.tsv` |
 
-Datalähteet, niiden rajoitteet ja korjaukset on kuvattu tiedostossa [`docs/data-sources.md`](docs/data-sources.md) ja datan rakenne sekä generointi tiedostossa [`docs/data-schema.md`](docs/data-schema.md). Työlista on tiedostossa [`BACKLOG.md`](BACKLOG.md) ja GitHubin issueissa.
+Datalähteet, niiden rajoitteet ja korjaukset on kuvattu tiedostossa [`docs/data-sources.md`](docs/data-sources.md) ja datan rakenne sekä generointi tiedostossa [`docs/data-schema.md`](docs/data-schema.md).
 
 ## Lähteet
 
