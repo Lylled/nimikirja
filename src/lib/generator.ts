@@ -2,11 +2,19 @@ import historiadata from '../data/historical.json'
 import nimidata from '../data/names.json'
 import ortodoksinen from '../data/ortodoksinen.json'
 import suomenruotsalainen from '../data/suomenruotsalainen.json'
-import { luoSatunnainen, painotettuOtos } from './random'
+import { luoSatunnainen, painotettuOtos, uusiSiemen } from './random'
 import { NIMITYYLIT, type Tyyli } from './tyylit'
 
-export type Sukupuoli = 'nainen' | 'mies'
-export type Kategoria = 'hyvinYleinen' | 'yleinen' | 'harvinaisempi'
+export const SUKUPUOLET = ['nainen', 'mies'] as const
+export type Sukupuoli = (typeof SUKUPUOLET)[number]
+
+/** Yleisyyskategoriat yleisimmästä harvinaisimpaan. */
+export const KATEGORIAT = [
+  { avain: 'hyvinYleinen', otsikko: 'Hyvin yleinen' },
+  { avain: 'yleinen', otsikko: 'Yleinen' },
+  { avain: 'harvinaisempi', otsikko: 'Hieman harvinaisempi' },
+] as const
+export type Kategoria = (typeof KATEGORIAT)[number]['avain']
 
 /**
  * [nimi, haltijoiden määrä jaksolla, osuus ensimmäisenä etunimenä,
@@ -38,6 +46,13 @@ export const OLETUSRAJAT: Rajat = { hyvinYleinen: 20, yleinen: 60 }
 /** Historialliset listat ovat lyhyempiä, ja nimistö keskittyi harvoihin nimiin. */
 export const HISTORIARAJAT: Rajat = { hyvinYleinen: 12, yleinen: 30 }
 
+/** Kategoria sijoituksen mukaan (sija alkaa ykkösestä). */
+export function kategoria(sija: number, rajat: Rajat): Kategoria {
+  if (sija <= rajat.hyvinYleinen) return 'hyvinYleinen'
+  if (sija <= rajat.yleinen) return 'yleinen'
+  return 'harvinaisempi'
+}
+
 export interface Ehdokas {
   nimi: string
   sukupuoli: Sukupuoli
@@ -48,11 +63,7 @@ export interface Ehdokas {
   kirjattu?: string
 }
 
-export interface GeneroituNimi {
-  nimi: string
-  sukupuoli: Sukupuoli
-  kirjattu?: string
-}
+export type GeneroituNimi = Pick<Ehdokas, 'nimi' | 'sukupuoli' | 'kirjattu'>
 
 export type Tulos = Record<Kategoria, GeneroituNimi[]>
 
@@ -60,10 +71,19 @@ export const OLETUSDATA = nimidata as unknown as NimiData
 export const HISTORIADATA = historiadata as unknown as NimiData
 
 /** Nimiperinteiden arviot 1700–2026, ks. data/traditions/. */
-export const PERINNEDATA = {
+export const PERINNEDATA: Record<
+  'suomenruotsalainen' | 'ortodoksinen',
+  NimiData
+> = {
   suomenruotsalainen: suomenruotsalainen as unknown as NimiData,
   ortodoksinen: ortodoksinen as unknown as NimiData,
 }
+
+/** Aineiston ensimmäinen ja viimeinen vuosi. */
+export const vuosivali = (data: NimiData) => ({
+  min: data.jaksot[0].alku,
+  max: data.jaksot[data.jaksot.length - 1].loppu,
+})
 
 /**
  * Palauttaa aineistosta vain jaksot, jotka ovat kokonaan välillä min–max.
@@ -81,7 +101,10 @@ export function rajaaJaksot(
   return {
     ...data,
     jaksot,
-    nimet: { nainen: rajaa(data.nimet.nainen), mies: rajaa(data.nimet.mies) },
+    nimet: {
+      nainen: rajaa(data.nimet.nainen),
+      mies: rajaa(data.nimet.mies),
+    },
   }
 }
 
@@ -155,12 +178,7 @@ export function luokittele(
     nimi,
     sukupuoli,
     paino,
-    kategoria:
-      i < rajat.hyvinYleinen
-        ? 'hyvinYleinen'
-        : i < rajat.yleinen
-          ? 'yleinen'
-          : 'harvinaisempi',
+    kategoria: kategoria(i + 1, rajat),
     ...(kirjatut.has(nimi) && { kirjattu: kirjatut.get(nimi) }),
   }))
 
@@ -217,12 +235,20 @@ export interface GenerointiAsetukset {
   nimityylit?: Readonly<Record<string, readonly Tyyli[]>>
 }
 
-/** Kirjaimet, joilla alkaa vähintään yksi aineiston nimi, aakkosjärjestyksessä. */
-export function kaytetytAlkukirjaimet(data: NimiData = OLETUSDATA): string[] {
+/** Nimen alkukirjain isona kirjaimena. */
+export const alkukirjain = (nimi: string) => nimi[0].toLocaleUpperCase('fi')
+
+/**
+ * Kirjaimet, joilla alkaa vähintään yksi aineistojen nimi,
+ * aakkosjärjestyksessä.
+ */
+export function kaytetytAlkukirjaimet(...aineistot: NimiData[]): string[] {
   const kirjaimet = new Set<string>()
-  for (const jaksot of Object.values(data.nimet)) {
-    for (const rivit of Object.values(jaksot)) {
-      for (const [nimi] of rivit) kirjaimet.add(nimi[0].toLocaleUpperCase('fi'))
+  for (const data of aineistot.length > 0 ? aineistot : [OLETUSDATA]) {
+    for (const jaksot of Object.values(data.nimet)) {
+      for (const rivit of Object.values(jaksot)) {
+        for (const [nimi] of rivit) kirjaimet.add(alkukirjain(nimi))
+      }
     }
   }
   return [...kirjaimet].sort((a, b) => a.localeCompare(b, 'fi'))
@@ -234,7 +260,7 @@ export function generoi(
     vuosi,
     sukupuoli,
     maara = 5,
-    siemen = Math.floor(Math.random() * 2 ** 32),
+    siemen = uusiSiemen(),
     rajat = OLETUSRAJAT,
     alkukirjaimet = [],
     tyylit = [],
@@ -243,14 +269,13 @@ export function generoi(
   data: NimiData = OLETUSDATA,
 ): Tulos {
   const sukupuolet: Sukupuoli[] =
-    sukupuoli === 'molemmat' ? ['nainen', 'mies'] : [sukupuoli]
-  const kirjaimet = new Set(alkukirjaimet.map((k) => k.toLocaleUpperCase('fi')))
+    sukupuoli === 'molemmat' ? [...SUKUPUOLET] : [sukupuoli]
+  const kirjaimet = new Set(alkukirjaimet.map(alkukirjain))
   const ehdokkaat = sukupuolet
     .flatMap((s) => luokittele(vuosi, s, data, rajat))
     .filter(
       (e) =>
-        (kirjaimet.size === 0 ||
-          kirjaimet.has(e.nimi[0].toLocaleUpperCase('fi'))) &&
+        (kirjaimet.size === 0 || kirjaimet.has(alkukirjain(e.nimi))) &&
         (tyylit.length === 0 ||
           tyylit.some((t) => nimityylit[e.nimi]?.includes(t))),
     )
@@ -268,9 +293,7 @@ export function generoi(
       ...(kirjattu && { kirjattu }),
     }))
 
-  return {
-    hyvinYleinen: arvo('hyvinYleinen'),
-    yleinen: arvo('yleinen'),
-    harvinaisempi: arvo('harvinaisempi'),
-  }
+  return Object.fromEntries(
+    KATEGORIAT.map(({ avain }) => [avain, arvo(avain)]),
+  ) as Tulos
 }

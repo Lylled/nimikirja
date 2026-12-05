@@ -1,30 +1,30 @@
+import { useState, type KeyboardEvent } from 'react'
+import { KorttiDialogi } from './KorttiDialogi'
 import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react'
-import type { Kategoria, NimiData, Rajat, Sukupuoli } from './lib/generator'
+  KATEGORIAT,
+  OLETUSDATA,
+  vuosivali,
+  type Kategoria,
+  type NimiData,
+  type Rajat,
+  type Sukupuoli,
+} from '../lib/generator'
 import {
   NIMITIEDOT,
   arvioidutTasot,
   suosiokayra,
   type SuosioPiste,
-} from './lib/nimitiedot'
-import {
-  ALUEET,
-  SUKUNIMI,
-  TYYPIT,
-  type GeneroituSukunimi,
-} from './lib/sukunimet'
-import { NIMITYYLIT, TYYLIT } from './lib/tyylit'
+} from '../lib/nimitiedot'
+import { NIMITYYLIT, TYYLIT } from '../lib/tyylit'
 
-const TASOT: Record<Kategoria, string> = {
-  hyvinYleinen: 'hyvin yleinen',
-  yleinen: 'yleinen',
-  harvinaisempi: 'harvinaisempi',
-}
+const TASOT = Object.fromEntries(
+  KATEGORIAT.map(({ avain, otsikko }) => [
+    avain,
+    otsikko.toLocaleLowerCase('fi'),
+  ]),
+) as Record<Kategoria, string>
+
+const SUOSIOVUODET = vuosivali(OLETUSDATA)
 
 const prosentti = (osuus: number) =>
   `${(osuus * 100).toLocaleString('fi', { maximumFractionDigits: 1 })} %`
@@ -36,63 +36,6 @@ export interface ArvioTiedot {
   otsikko: string
   data: NimiData
   rajat: Rajat
-}
-
-const HUOMAUTUS = (
-  <p className="ohje huomautus">
-    Kuvaukset on kirjoitettu tekoälyn avustamana ja voivat sisältää virheitä.
-    Tarkista tärkeät tiedot.
-  </p>
-)
-
-/** Modaalinen kortti, joka sulkeutuu Escillä, ×-painikkeella tai taustasta. */
-function KorttiDialogi({
-  otsikko,
-  kirjattu,
-  onClose,
-  children,
-}: {
-  otsikko: string
-  kirjattu?: string
-  onClose: () => void
-  children: ReactNode
-}) {
-  const dialogi = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    dialogi.current?.showModal()
-  }, [])
-
-  return (
-    <dialog
-      ref={dialogi}
-      className="nimikortti"
-      aria-labelledby="nimikortti-otsikko"
-      onClose={onClose}
-      onClick={(e) => {
-        // Klikkaus taustalle sulkee kortin.
-        if (e.target === e.currentTarget) dialogi.current?.close()
-      }}
-    >
-      <div className="sisalto">
-        <header>
-          <h2 id="nimikortti-otsikko">
-            {otsikko}
-            {kirjattu && <span className="kirjattu"> ({kirjattu})</span>}
-          </h2>
-          <button
-            type="button"
-            className="sulje"
-            aria-label="Sulje"
-            onClick={() => dialogi.current?.close()}
-          >
-            ×
-          </button>
-        </header>
-        {children}
-        {HUOMAUTUS}
-      </div>
-    </dialog>
-  )
 }
 
 /** Etunimen tiedot: alkuperä, tyylit, suosiokäyrä ja arvioitu yleisyys. */
@@ -138,7 +81,9 @@ export function NimiKortti({
       )}
 
       <section>
-        <h3>Suosio 1900–2026</h3>
+        <h3>
+          Suosio {SUOSIOVUODET.min}–{SUOSIOVUODET.max}
+        </h3>
         {kayra.some((p) => p.osuus !== null) ? (
           <SuosioKayra pisteet={kayra} nimi={nimi} />
         ) : (
@@ -159,62 +104,6 @@ export function NimiKortti({
               </div>
             ))}
           </dl>
-        </section>
-      )}
-    </KorttiDialogi>
-  )
-}
-
-/** Sukunimen tai isännimen ja talonnimen tiedot. */
-export function SukunimiKortti({
-  suku,
-  sukupuoli,
-  onClose,
-}: {
-  suku: GeneroituSukunimi
-  sukupuoli: Sukupuoli
-  onClose: () => void
-}) {
-  const tieto = suku.sukunimi ? SUKUNIMI.get(suku.sukunimi) : undefined
-  const alueet = tieto?.alueet
-    .map((a) => ALUEET.find((x) => x.arvo === a)?.nimi)
-    .join(', ')
-
-  return (
-    <KorttiDialogi
-      otsikko={[suku.isannimi, suku.sukunimi].filter(Boolean).join(' ')}
-      kirjattu={suku.kirjattuIsannimi}
-      onClose={onClose}
-    >
-      {suku.isannimi && (
-        <section>
-          <h3>Isännimi</h3>
-          <p>
-            <strong>{suku.isannimi}</strong> kertoo, kenen
-            {sukupuoli === 'mies' ? ' poika' : ' tytär'} hahmo on. Isännimi ei
-            periytynyt, vaan jokainen sai sen oman isänsä mukaan.
-            {suku.kirjattuIsannimi &&
-              ` Kirkonkirjoihin se kirjattiin ruotsiksi muodossa ${suku.kirjattuIsannimi}.`}
-          </p>
-        </section>
-      )}
-      {tieto && (
-        <section>
-          <h3>{suku.muoto === 'suku' ? 'Sukunimi' : 'Talonnimi'}</h3>
-          <ul className="tunnisteet">
-            <li>{TYYPIT[tieto.tyyppi]}</li>
-          </ul>
-          {suku.muoto !== 'suku' && (
-            <p>
-              Talon nimi, jolla hahmo tunnettiin kylässä. Talosta toiseen
-              muuttaessa myös talonnimi vaihtui.
-            </p>
-          )}
-          <p>{tieto.kuvaus}</p>
-          <p className="ohje">
-            Tyypillinen alue: {alueet}. Nykyisin noin{' '}
-            {tieto.kantajia.toLocaleString('fi')} kantajaa sukunimenä (DVV).
-          </p>
         </section>
       )}
     </KorttiDialogi>

@@ -1,6 +1,7 @@
 import infodata from '../data/info.json'
 import {
   OLETUSDATA,
+  kategoria,
   type Jakso,
   type Kategoria,
   type NimiData,
@@ -53,14 +54,6 @@ export function arvioidutTasot(
   return data.jaksot.map((jakso) => {
     const rivit = data.nimet[sukupuoli][jakso.alku] ?? []
     const sija = rivit.findIndex(([n]) => n === nimi) + 1
-    const taso: Kategoria | null =
-      sija === 0
-        ? null
-        : sija <= rajat.hyvinYleinen
-          ? 'hyvinYleinen'
-          : sija <= rajat.yleinen
-            ? 'yleinen'
-            : 'harvinaisempi'
-    return { jakso, taso }
+    return { jakso, taso: sija === 0 ? null : kategoria(sija, rajat) }
   })
 }
