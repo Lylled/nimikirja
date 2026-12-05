@@ -134,7 +134,8 @@ export const OSIOT: Record<Osio, OsionTiedot> = {
     data: OLETUSDATA,
     luokittelu: TILASTOLUOKITTELU,
     arvioitu: false,
-    // Vuodesta 1900 alkaen hahmolla on aina sukunimi.
+    // Tilastojen nimille annetaan aina sukunimi, vaikka siirtymäaika
+    // (SIIRTYMA) jatkuu vuoteen 1919; ks. docs/data-sources.md#sukunimet.
     nimimuoto: 'suku',
     oletusvuosi: 1925,
     tyylit: TYYLIT.filter((t) => !t.vainHistoria).map((t) => t.avain),

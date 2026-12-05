@@ -83,7 +83,7 @@ DVV:ltä ei pyydetä aineistoa, vaan data kootaan itse.
 1. **Top 100 -listat kerätään Nimipalvelusta käsin.** Ohje on tiedostossa [`data/raw/nimipalvelu/README.md`](../data/raw/nimipalvelu/README.md). Jäsennin `scripts/parse_nimipalvelu.py` tuottaa niistä tiedoston `data/processed/nimipalvelu_top100.csv`.
 2. **Ensimmäisen nimen osuus** lasketaan avoindata.fi:n etunimitilastosta skriptillä `scripts/first_name_share.py`. Tulos on tiedostossa `data/processed/first_name_share.csv`.
 3. **Yhdistäminen:** `scripts/build_decades.py` tuottaa tiedoston `data/processed/decades.csv`. Siinä jokaisen nimen luku on korjattu Nimipalvelun virheen osalta (ks. alla), ja mukana on myös ensimmäisen nimen osuudella korjattu sija.
-4. **Kategoriat sijoituksen mukaan** (tarkennetaan tarinassa 3.1):
+4. **Kategoriat sijoituksen mukaan** (päätetty tarinassa 3.1, [#12](https://github.com/Lylled/nimikirja/issues/12)):
    - hyvin yleinen: sijat 1–20
    - yleinen: sijat 21–60
    - hieman harvinaisempi: sijat 61–100 sekä nimet, jotka olivat top 100:ssa viereisellä jaksolla mutta eivät tällä
@@ -115,10 +115,9 @@ Testiajo vuoden 1920 sivuilla 1 ja 10 osoitti, että osuus kuvaa **nykyisiä elo
 - *Armas* (0,06) ja *Kyllikki* (0,03) olivat 1920-luvulla yleisiä kutsumanimiä, mutta elossa olevilla haltijoilla ne ovat enimmäkseen toisia nimiä. Korjaus pudottaa ne liian alas.
 - Klassiset toiset nimet, kuten *Johannes* (0,03), *Olavi* (0,04) ja *Antero* (0,01), korjautuvat oikeaan suuntaan.
 
-**Johtopäätös:** korjausta ei käytetä sellaisenaan sijoitusten uudelleenjärjestämiseen, ainakaan ennen 1960-lukua. `decades.csv` sisältää kuitenkin molemmat sijat, joten ratkaisu tehdään tarinassa 3.1 oikean, kerätyn datan perusteella. Vaihtoehtoja ovat esimerkiksi:
-- alkuperäiset sijat sellaisinaan
-- korjaus vain uusimmille jaksoille
-- matalan osuuden nimien merkitseminen "usein toisena nimenä"
+**Johtopäätös:** korjausta ei käytetä sijoitusten uudelleenjärjestämiseen. Generaattori käyttää Nimipalvelun virheen osalta korjattuja lukumääriä ja sijoja sellaisinaan ([#12](https://github.com/Lylled/nimikirja/issues/12)), joten listoilla näkyvät myös tyypilliset toiset nimet, kuten Johannes ja Maria. Sivu kertoo tästä lähdemerkinnässä.
+
+Ensimmäisen nimen osuus jätettiin selaimen aineistoon myöhempää käyttöä varten. Sen suunniteltu käyttökohde, toisen etunimen generointi ([#23](https://github.com/Lylled/nimikirja/issues/23)), päätettiin jättää toteuttamatta, joten osuutta ei tällä hetkellä käytetä mihinkään. `decades.csv` sisältää edelleen molemmat sijat.
 
 ### Tekijänmerkintä
 
@@ -191,7 +190,9 @@ Nimimuodon logiikka perustuu seuraaviin lähteisiin:
 
 ### Generointi (`src/lib/sukunimet.ts`)
 
-**Nimimuoto valitaan aina aikakauden ja alueen mukaan:**
+**Modernit nimet -välilehdellä (1900–2026) hahmolla on aina sukunimi.** Siirtymäaika jatkuu vuoteen 1919, mutta tällä välilehdellä nimet ovat 1900-luvun tilastoista, ja sivun käyttäjä odottaa niille nykyaikaisen sukunimen. Asetus on `nimimuoto: 'suku'` tiedostossa `src/lib/aineistot.ts`.
+
+**Historialliset nimet -välilehdellä nimimuoto valitaan aikakauden ja alueen mukaan** (`aikakaudenMuoto`):
 - **Itä-Suomi ja Karjala:** aina sukunimi.
 - **Länsi-Suomi, Pohjanmaa ja Lappi:** isännimi ja talonnimi ennen vuotta 1880. Ruotsinkielisellä rannikolla vain isännimi, koska rannikon talonnimiä ei ole koottu.
 - **Siirtymä 1880–1919:** sukunimen todennäköisyys kasvaa tasaisesti.
@@ -201,10 +202,17 @@ Nimimuodon logiikka perustuu seuraaviin lähteisiin:
 **Sukunimen ehdot:**
 - **Aikakausi:** nimi kelpaa, jos se oli käytössä viimeistään hahmon ollessa 25-vuotias. Esimerkiksi 1880 syntynyt saattoi suomalaistaa nimensä vuonna 1906.
 - **Alue:** jos alueelta löytyy aikakaudelle alle 10 nimeä, käytetään koko maan nimiä.
+- **Arvonta** painotetaan nykyisellä kantajamäärällä.
+
+**Talonnimi:** talonnimet ovat vanhoja, joten niitä ei rajata vuoden mukaan. Jos alueelta ei löydy talonnimiä (esim. idästä), käytetään koko maan talonnimiä.
 
 **Isännimi:**
-- Isän nimi arvotaan noin 30 vuotta aiemmin syntyneiden nimistä.
+- Isän nimi arvotaan noin 30 vuotta aiemmin syntyneiden nimistä (`useSukunimet`, `src/useSukunimet.ts`), kuitenkin aikaisintaan aineiston ensimmäisen jakson nimistä. Esimerkiksi 1710 syntyneen isän nimi arvotaan vuoden 1700 nimistä.
 - Suomenkielinen muoto taivutetaan genetiiviin (Matti → Matinpoika).
-- Kirjattu muoto on ruotsiksi (Mattsson, Mattsdotter). Suomenruotsalaisessa perinteessä isännimi on suoraan ruotsiksi.
+- Kirjattu muoto on ruotsiksi (Mattsson, Mattsdotter). Isän nimen ruotsalainen asu otetaan nimen omasta kirjatusta muodosta tai taulukosta `RUOTSALAISET_MUODOT` (Juho → Johan, Antti → Anders …); muut nimet kirjataan sellaisinaan. Suomenruotsalaisessa perinteessä isännimi on suoraan ruotsiksi.
 
-**Nimiperinne määrää alueen:** suomenruotsalainen → rannikko, ortodoksinen → Karjala.
+**Nimiperinne määrää alueen:** suomenruotsalainen → rannikko, ortodoksinen → Karjala. Perinteiden asetukset ovat tiedostossa `src/lib/aineistot.ts`.
+
+## Jaettava osoite
+
+Hakuasetukset (osio, nimiperinne, vuosi, sukupuoli, alkukirjaimet, tyylit ja sukunimen alue) tallentuvat osoitteen kyselyosaan, jotta haun voi jakaa linkkinä (`src/lib/url.ts`). Virheelliset arvot korvataan oletuksilla. Osoite päivittyy, kun asetukset ovat olleet 200 ms paikallaan, tai heti, kun käyttäjä klikkaa tai poistuu sivulta (`src/useJaettavaOsoite.ts`). Arvonnan siemenlukua ei tallenneta, joten linkki avaa samat asetukset mutta uudet nimet.

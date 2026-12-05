@@ -27,7 +27,7 @@ Tiedosto tehdään skriptillä `scripts/build_names_json.py` taulukosta `data/pr
 | `nimet.<sukupuoli>.<jakson alkuvuosi>` | Jakson nimet yleisimmästä harvinaisimpaan. Rivin kentät ovat `[nimi, lukumäärä, osuus ensimmäisenä etunimenä]`. |
 
 - **Lukumäärä** on Nimipalvelun luku, josta on vähennetty virheellisesti mukana olleet 2020–2026 syntyneet. Siinä ovat mukana sekä ensimmäiset että muut etunimet.
-- **Osuus ensimmäisenä etunimenä** (0–1) tulee avoindata.fi:n etunimitilastosta ja kuvaa elossa olevia haltijoita. Generaattori ei vielä käytä sitä (ks. #12).
+- **Osuus ensimmäisenä etunimenä** (0–1) tulee avoindata.fi:n etunimitilastosta ja kuvaa elossa olevia haltijoita. Generaattori ei käytä sitä, koska osuus vääristää vanhoja jaksoja; yleisyys perustuu korjattuun lukumäärään. Kenttä on jätetty dataan myöhempää käyttöä varten (ks. [data-sources.md](data-sources.md#havainto-ensimmäisen-nimen-osuus-vääristää-vanhoja-jaksoja)).
 - Nimet, joiden korjattu lukumäärä on 0, jätetään pois. Siksi jaksolla voi olla alle 100 nimeä.
 
 ## Historialliset arviot (`src/data/historical.json`)
@@ -41,15 +41,17 @@ Tiedosto tehdään skriptillä `scripts/build_historical_json.py` tiedostosta `d
 
 ## Nimiperinteet (`src/data/suomenruotsalainen.json`, `src/data/ortodoksinen.json`)
 
-Tiedostot tehdään samalla skriptillä tiedostoista `data/traditions/*.txt`, ja niiden rakenne on sama kuin historiallisissa arvioissa. Jaksot kattavat vuodet 1700–2026. Sivu jakaa ne välilehdille funktiolla `rajaaJaksot` (`src/lib/generator.ts`), ja kategoriarajoina käytetään `HISTORIARAJAT`-arvoja.
+Tiedostot tehdään samalla skriptillä tiedostoista `data/traditions/*.txt`, ja niiden rakenne on sama kuin historiallisissa arvioissa. Jaksot kattavat vuodet 1700–2026.
+
+Osion ja nimiperinteen yhdistelmästä päättää `valitseAineisto` (`src/lib/aineistot.ts`). Se rajaa perinteen jaksot välilehden vuosiin funktiolla `rajaaJaksot` (`src/lib/generator.ts`) ja käyttää arvioitujen aineistojen luokittelua (`ARVIOLUOKITTELU`: `HISTORIARAJAT`-rajat ja niiden kuvaukset). Samassa tiedostossa on kunkin perinteen huomautus, lähde, sukunimien alue ja isännimen kieli.
 
 ## Nimityylit (`src/data/styles.json`)
 
-Tiedosto tehdään skriptillä `scripts/build_styles_json.py` tiedostosta `data/styles/tyylit.csv`. Muoto on `{"nimi": ["tyyli", …]}`, ja siinä on jokainen kummankin aineiston nimi. Tyylit on kuvattu tiedostossa [tyylit.md](tyylit.md).
+Tiedosto tehdään skriptillä `scripts/build_styles_json.py` tiedostosta `data/styles/tyylit.csv`. Muoto on `{"nimi": ["tyyli", …]}`, ja siinä on jokainen neljän nimiaineiston nimi (`names`, `historical`, `suomenruotsalainen` ja `ortodoksinen`; ks. `DATA_FILES` tiedostossa `scripts/common.py`). Tyylit on kuvattu tiedostossa [tyylit.md](tyylit.md).
 
 ## Nimien kuvaukset (`src/data/info.json`)
 
-Tiedosto tehdään skriptillä `scripts/build_info_json.py` tiedostosta `data/info/kuvaukset.tsv` (sarakkeet `nimi`, `alkupera`, `kuvaus`, sarkaimella erotettuina). Muoto on `{"nimi": ["alkuperä", "kuvaus"]}`. Skripti vaatii, että jokaisella aineiston nimellä on kuvaus.
+Tiedosto tehdään skriptillä `scripts/build_info_json.py` tiedostosta `data/info/kuvaukset.tsv` (sarakkeet `nimi`, `alkupera`, `kuvaus`, sarkaimella erotettuina). Muoto on `{"nimi": ["alkuperä", "kuvaus"]}`. Skripti vaatii, että jokaisella neljän nimiaineiston nimellä on kuvaus.
 
 - **Alkuperä** on nimen alkuperäinen lähdekieli. Sallitut arvot: heprea, aramea, kreikka, latina, germaaninen, muinaispohjoismainen, kelttiläinen, slaavilainen, suomi, karjala, unkari, arabia, persia, uudismuodoste (keksitty nimi ilman selvää lähdekieltä) ja epäselvä (tausta kiistanalainen).
 - **Kuvaus** on enintään 260 merkkiä pitkä. Siinä kerrotaan lähtömuoto, merkitys ja tarvittaessa Suomeen liittyvä huomio. Kuvaukset on kirjoitettu tekoälyn avustamana. Epävarmoissa kohdissa on varaukset ("tulkitaan", "mahdollisesti"), eikä niissä mainita lähteettömiä yksityiskohtia, kuten karjalaisia muotoja ilman lähdettä. Nimikortissa on huomautus, että kuvaukset on kirjoitettu tekoälyn avustamana ja voivat sisältää virheitä.
@@ -60,7 +62,7 @@ Tiedosto tehdään skriptillä `scripts/build_info_json.py` tiedostosta `data/in
 
 ## Sukunimet (`src/data/surnames.json`)
 
-Tiedosto tehdään skriptillä `scripts/build_surnames_json.py` tiedostosta `data/surnames/sukunimet.tsv`. Muoto on `{"lahde": "...", "nimet": [[nimi, kantajia, tyyppi, "alue alue", alkaen, kuvaus]]}`, kantajamäärän mukaan laskevassa järjestyksessä.
+Tiedosto tehdään skriptillä `scripts/build_surnames_json.py` tiedostosta `data/surnames/sukunimet.tsv`. Muoto on `{"lahde": "...", "nimet": [[nimi, kantajia, tyyppi, "alue alue", alkaen, kuvaus]]}`, kantajamäärän mukaan laskevassa järjestyksessä. Kuvaus on enintään 200 merkkiä pitkä.
 
 **Tyypit:**
 - `ita_nen`: vanha itäinen -nen-nimi
@@ -87,6 +89,8 @@ Tiedosto tehdään skriptillä `scripts/build_surnames_json.py` tiedostosta `dat
    - sijat 21–60: yleinen
    - loput: hieman harvinaisempi
 
-   "Hieman harvinaisempiin" lisätään myös painavimman jakson naapurijaksojen nimet, jotka eivät ole valitun vuoden listoilla.
+   "Hieman harvinaisempiin" lisätään myös painavimman jakson naapurijaksojen nimet, jotka eivät ole valitun vuoden listoilla. Niiden painoksi tulee puolet pienimmästä painosta.
+
+   Kirkonkirjoihin kirjattu muoto (esim. Matts) otetaan painavimmalta jaksolta, jolla se on annettu.
 4. **Suodatus:** alkukirjaimet ja tyylit rajataan luokittelun jälkeen, joten ne eivät muuta nimen kategoriaa.
 5. **Arvonta** (`generoi`): kustakin kategoriasta arvotaan painotetusti ilman toistoja. Siemenluvulla tulos on toistettava.
